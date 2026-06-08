@@ -117,6 +117,7 @@ Fields:
 - `subject_url`
 - `repository_id`
 - `project_key`
+- `delivery_id`: Provider-supplied delivery identifier. Unique when present; used to make webhook ingestion idempotent across provider retries.
 - `raw_payload`
 - `received_at`
 - `created_at`
