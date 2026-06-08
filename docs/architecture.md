@@ -89,6 +89,17 @@ The local worker should not:
 - Post to GitHub or Linear directly unless the user has explicitly allowed that mode.
 - Hide commands, diffs, or external actions from the run record.
 
+## GitHub Integration
+
+Cudgel integrates with GitHub as a **GitHub App** (not OAuth, not a personal access token).
+
+- **Webhooks.** The app has a single webhook with one secret. The cloud verifies each delivery's `X-Hub-Signature-256` (HMAC-SHA256 over the raw body) against that secret, then normalizes and stores the payload as an event. Deliveries are deduplicated on `X-GitHub-Delivery` for idempotent ingestion.
+- **Identity and installations.** Users install the app on their account, org, or repositories. Deliveries carry `installation.id`, which the cloud resolves to a `connected_accounts` row (`provider_account_id` = installation id) and, through it, to the user and repositories. The install flow can start config-driven for the solo user before any OAuth install UI exists.
+- **Acting on GitHub.** The cloud holds the app private key and mints short-lived installation access tokens to perform approved external actions (PR comments, reviews). Actions appear under the app's bot identity, use fine-grained permissions, and are revocable per installation.
+- **Credential boundary.** The GitHub App private key and webhook secret are **cloud** secrets. Post-back is cloud-only; the local worker never posts to GitHub directly. This does not contradict "secrets stay local," which governs local dev/execution secrets, not the cloud's own integration credential.
+
+For local development, GitHub cannot reach `localhost`; route deliveries through a tunnel (for example `smee.io`, `cloudflared`, or `ngrok`) to `/webhooks/github`.
+
 ## Connection Model
 
 The local worker should initiate the connection to the cloud.

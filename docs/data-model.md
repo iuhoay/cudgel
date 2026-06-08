@@ -414,9 +414,13 @@ The first local worker only needs:
 - Codex or placeholder adapter
 - review artifact upload
 
+## Decisions
+
+- **GitHub integration uses a GitHub App** (not OAuth or a personal access token). One app-level webhook with a single secret; users install the app, and deliveries carry `installation.id`. The cloud resolves the installation to a `connected_accounts` row (`provider_account_id` = installation id) and mints short-lived installation tokens from the app private key to perform actions. The install flow can start config-driven for the solo user before any OAuth install UI exists.
+- **GitHub post-back is cloud-only.** The cloud holds the GitHub App private key and performs all approved external actions. "Secrets stay local" governs local dev/execution secrets, not the cloud's own integration credential. A local direct-post mode is not planned.
+
 ## Open Questions
 
 - Should cloud memory support embeddings in the first version, or start with plain text search?
 - Should local worker state be per-repository `.cudgel/` or global app data with repository mappings?
-- Should GitHub comments be posted by the cloud integration only, or can the local worker be granted an explicit direct-post mode later?
 - Should raw webhook payload retention have a TTL?
